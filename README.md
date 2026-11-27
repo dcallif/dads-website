@@ -277,7 +277,7 @@ The `0.5c-512mb` web service, the database, and the disk come to roughly $16/mon
 
 ### First deployment
 
-1. Push this repository to GitHub, GitLab, or Bitbucket. Render Blueprints deploy from a Git repository; this working copy is not one yet.
+1. Make sure the repository is pushed to GitHub, GitLab, or Bitbucket. Render Blueprints deploy from a Git repository; this project is already initialized as one.
 2. In Render, choose **New > Blueprint**, connect the repository, and apply `render.yaml`.
 3. When Render prompts for the `sync: false` values, fill in the email settings (`EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, and `RELEASE_REVIEW_EMAIL`). Any SMTP provider works. Email is required for sign-up verification, password resets, and release access links.
 4. Deploy and watch the logs for `migrate` and `collectstatic`, then confirm `https://<service>.onrender.com/readyz` returns `200`.
