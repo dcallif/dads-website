@@ -9,7 +9,13 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends postgresql-client util-linux \
     && rm -rf /var/lib/apt/lists/* \
-    && addgroup --system app && adduser --system --ingroup app app
+    && addgroup --system app && adduser --system --ingroup app app \
+    && mkdir -p /home/app \
+    && chown app:app /home/app
+
+# Gunicorn's control socket lives under HOME. Giving the app user a writable
+# home avoids a permission error when it starts as non-root.
+ENV HOME=/home/app
 
 COPY server/requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt

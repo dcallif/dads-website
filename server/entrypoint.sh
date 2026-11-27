@@ -2,15 +2,17 @@
 set -eu
 
 APP_USER="${APP_USER:-app}"
+APP_HOME="${APP_HOME:-/home/app}"
 MEDIA_PATH="${MEDIA_ROOT:-/app/media}"
 BACKUP_PATH="${BACKUP_DIR:-/app/backups}"
+export HOME="$APP_HOME"
 
 if [ "$(id -u)" = "0" ]; then
   APP_UID="$(id -u "$APP_USER")"
   APP_GID="$(id -g "$APP_USER")"
 
-  mkdir -p "$MEDIA_PATH" "$BACKUP_PATH" /app/staticfiles
-  chown -R "$APP_UID:$APP_GID" "$MEDIA_PATH" "$BACKUP_PATH" /app/staticfiles
+  mkdir -p "$APP_HOME" "$MEDIA_PATH" "$BACKUP_PATH" /app/staticfiles
+  chown -R "$APP_UID:$APP_GID" "$APP_HOME" "$MEDIA_PATH" "$BACKUP_PATH" /app/staticfiles
 
   # Render mounts persistent disks as root. Re-exec as the app user after
   # repairing ownership; fail closed if privilege dropping is unavailable.

@@ -136,3 +136,22 @@ jobs:
             cat /tmp/django-a11y.log
             exit 1
           }
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production image
+        run: docker build -f server/Dockerfile -t ypi-app:ci .
+
+      - name: Verify image layout and static assets
+        run: |
+          docker run --rm --user app --entrypoint sh ypi-app:ci -c '
+            test -f /assets/css/site.css
+            test -f /assets/js/site.js
+            test -f /app/entrypoint.sh
+            python manage.py collectstatic --noinput
+            test -f /app/staticfiles/static/css/site.css
+          '
