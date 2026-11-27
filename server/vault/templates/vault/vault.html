@@ -76,7 +76,7 @@
       </div>
     </div>
 
-    <p class="vault-note">Record details and attached files are encrypted at rest. The release workflow is not built yet, so avoid storing full passwords and complete account numbers for now.</p>
+    <p class="vault-note">Record details and attached files are encrypted at rest. Avoid storing full passwords or complete account numbers.</p>
   {% else %}
     <div class="vault-heading">
       <div>
@@ -136,7 +136,7 @@
       <div class="stat-cell"><span>Records</span><strong>{{ total_records }}</strong></div>
       <div class="stat-cell"><span>Drawers in use</span><strong>{{ used_drawers }}</strong></div>
       <div class="stat-cell"><span>Encryption</span><strong style="font-size:1.35rem">On</strong><small>Fernet, field level</small></div>
-      <div class="stat-cell"><span>Release plan</span><strong style="font-size:1.35rem">{% if has_designated_people %}Planned{% else %}Not set{% endif %}</strong><small>Release not active</small></div>
+      <div class="stat-cell"><span>Release plan</span><strong style="font-size:1.35rem">{% if release_plan_armed %}Armed{% elif has_designated_people %}Planned{% else %}Not set{% endif %}</strong><small>{% if release_plan_armed %}Manual review{% else %}Not armed yet{% endif %}</small></div>
     </div>
 
     <div class="vault-grid">
@@ -210,7 +210,7 @@
                   </div>
                 {% endfor %}
               </div>
-              <p class="release-foot">Plan only. Release is not active yet.</p>
+              <p class="release-foot">{% if release_plan_armed %}Armed. Release requests go to manual review.{% else %}Plan only. The release plan is not armed.{% endif %}</p>
               <a class="text-link" href="{% url 'vault:people' %}">Manage designated people</a>
             {% else %}
               <p class="release-empty">No designated people yet. Add who should receive access, and which drawers they would see.</p>
@@ -225,13 +225,13 @@
             <p style="margin-bottom:.65rem"><strong style="color:var(--ink)">Encrypted at rest.</strong> Record details are encrypted before storage.</p>
             <p style="margin-bottom:.65rem"><strong style="color:var(--ink)">Audited.</strong> Sign-ins and record changes are logged.</p>
             <p style="margin-bottom:.65rem"><strong style="color:var(--ink)">Private by default.</strong> Only your account can open these records and files.</p>
-            <p>Attachments are encrypted. MFA is not built yet.</p>
+            <p>Attachments are encrypted. Two-factor authentication is available.</p>
           </div>
         </section>
       </aside>
     </div>
 
-    <p class="vault-note">Encryption keys are managed by the server. Avoid storing full passwords or complete account numbers until password storage and attachments ship.</p>
+    <p class="vault-note">Encryption keys are managed by the server. Avoid storing full passwords or complete account numbers.</p>
   {% endif %}
 {% endblock %}
 
@@ -268,7 +268,7 @@
         <p class="field-help">Optional. PDF, PNG, JPEG, WebP, or text up to 10 MB each. Select more than one if needed.</p>
         {% if add_form.attachments.errors %}<p class="field-error">{{ add_form.attachments.errors.0 }}</p>{% endif %}
       </div>
-      <p style="font-size:.8125rem;color:var(--muted);line-height:1.5">Record details and files are encrypted at rest. Avoid full passwords until password storage ships.</p>
+      <p style="font-size:.8125rem;color:var(--muted);line-height:1.5">Record details and files are encrypted at rest. Avoid full passwords and complete account numbers.</p>
       <div class="dialog-actions">
         <button class="btn btn-ghost btn-sm" type="button" data-dialog-close>Cancel</button>
         <button class="btn btn-sm" type="submit">Save record</button>

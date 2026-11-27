@@ -96,7 +96,11 @@
       <section class="panel" style="margin-top:1.25rem">
         <div class="panel-head"><h2>Recovery</h2></div>
         <div class="panel-body">
-          <p style="font-size:.8125rem;color:var(--muted);line-height:1.6">Recovery codes are not built yet. If you lose the authenticator app, an administrator must remove the device before you can sign in again.</p>
+          {% if mfa_enabled %}
+            <p style="font-size:.8125rem;color:var(--muted);line-height:1.6">Use the recovery codes above if you lose your authenticator app. Each code works once, and generating new codes invalidates the old ones.</p>
+          {% else %}
+            <p style="font-size:.8125rem;color:var(--muted);line-height:1.6">Recovery codes become available after you turn on two-factor authentication. Each code works once and can replace the authenticator code at sign-in.</p>
+          {% endif %}
         </div>
       </section>
     </aside>
