@@ -153,5 +153,6 @@ jobs:
             test -f /assets/js/site.js
             test -f /app/entrypoint.sh
             python manage.py collectstatic --noinput
-            test -f /app/staticfiles/static/css/site.css
+            test -f /app/staticfiles/css/site.css
+            test -f /app/staticfiles/js/site.js
           '
