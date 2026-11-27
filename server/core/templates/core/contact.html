@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Contact — YourPersonalInformation.com{% endblock %}
+{% block description %}Questions about your account, advertising, joining the team, or just saying hello. A person reads every message.{% endblock %}
+
+{% block main %}
+<main id="main">
+    <section class="page-intro">
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:index' %}">Home</a> <span aria-hidden="true">/</span> <span>Contact</span></nav>
+        <h1>Tell us what<br>you need.</h1>
+        <p class="lede">A person reads these. Account problems go to the top of the pile, and everything else gets a reply within a couple of business days.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell contact-grid">
+        <div class="contact-intro">
+          <h2>Four doors in.</h2>
+          <p>Pick the one that fits. It helps us get you to the right person instead of passing a message around.</p>
+          <p class="contact-note"><strong style="color:var(--ink)">A word on privacy.</strong> Please never email a password or a full account number. If we need something sensitive, we will tell you how to send it safely.</p>
+          <p style="margin-top:1.75rem;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Your Personal Information LLC<br>Colorado, USA</p>
+        </div>
+
+        <div class="contact-list">
+          <a class="contact-item" href="mailto:accountissue@yourpersonalinformation.com?Subject=Account%20Issue%2FQuestion">
+            <div>
+              <h3>Account issue or question</h3>
+              <p>Something not working, something missing, or something you cannot get into. Tell us what you see and what you expected.</p>
+              <p class="contact-email">accountissue@yourpersonalinformation.com</p>
+            </div>
+            <span class="contact-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+
+          <a class="contact-item" href="mailto:advertising@yourpersonalinformation.com?Subject=Advertising%20Question">
+            <div>
+              <h3>Advertising</h3>
+              <p>For advertising opportunities. Please note: we do not give out any of our users' personal information — not to advertisers, not to anyone.</p>
+              <p class="contact-email">advertising@yourpersonalinformation.com</p>
+            </div>
+            <span class="contact-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+
+          <a class="contact-item" href="mailto:joinus@yourpersonalinformation.com?Subject=Joining%20the%20team">
+            <div>
+              <h3>Join the team</h3>
+              <p>We learn from each other here, and we keep strict standards. Tell us what you do and why this work interests you.</p>
+              <p class="contact-email">joinus@yourpersonalinformation.com</p>
+            </div>
+            <span class="contact-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+
+          <a class="contact-item" href="mailto:hello@yourpersonalinformation.com?Subject=Hello">
+            <div>
+              <h3>Say hello</h3>
+              <p>Question our approach, tell us what you love, or just say hello. We genuinely like hearing from people who take the time.</p>
+              <p class="contact-email">hello@yourpersonalinformation.com</p>
+            </div>
+            <span class="contact-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="shell cta-inner">
+        <div>
+          <h2>Not sure it's for you? <em>Look inside first.</em></h2>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-brass" href="{% url 'vault:overview' %}">Look around the vault</a>
+          <a class="text-link text-link-light" href="{% url 'accounts:register' %}">Open your vault</a>
+        </div>
+      </div>
+    </section>
+  </main>
+{% endblock %}

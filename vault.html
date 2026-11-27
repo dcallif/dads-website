@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside the vault — YourPersonalInformation.com preview</title>
+  <meta name="description" content="A design preview of the YourPersonalInformation vault: sample drawers, records, and a release plan.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body class="vault-page">
+  <a class="skip-link" href="#vault-view">Skip to the vault</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="YourPersonalInformation.com home">
+        <svg class="brand-seal" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22.4" fill="none" stroke="currentColor" stroke-width="1"/>
+          <circle cx="24" cy="24" r="17.6" fill="none" stroke="currentColor" stroke-width=".55" stroke-dasharray="1 3"/>
+          <circle cx="24" cy="20.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M24 25v7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M21.1 29.2h5.8" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+        </svg>
+        <span class="brand-word">YourPersonal<span>Information.com</span></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Vault preview">
+        <a href="index.html">Back to the site</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a class="nav-login" href="login.html">Exit preview</a>
+        <a class="btn btn-sm" href="register.html">Open a real vault</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="vault-shell">
+    <aside class="vault-sidebar">
+      <div class="vault-id">
+        <span class="vault-avatar" aria-hidden="true">SR</span>
+        <div>
+          <strong>Sample Member</strong>
+          <span>Demo account · Colorado</span>
+        </div>
+      </div>
+      <nav class="vault-nav" id="vault-nav" aria-label="Vault drawers"></nav>
+    </aside>
+
+    <main class="vault-main">
+      <div class="vault-topbar">
+        <span class="vault-breadcrumb" id="vault-breadcrumb"><strong>Overview</strong></span>
+        <select id="vault-mobile-select" class="vault-mobile-select" aria-label="Go to a drawer"></select>
+        <span class="preview-flag">Design preview</span>
+      </div>
+
+      <div class="vault-content">
+        <div class="demo-banner">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <p><strong>This is a design preview.</strong> The records are made up so you can see how the new vault could feel. Records you add stay in this browser only — nothing is sent to a server or shared.</p>
+        </div>
+
+        <div id="vault-view">
+          <h1>Inside the vault</h1>
+          <p class="vault-note">Loading the sample vault… If this message stays, JavaScript is turned off.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="add-dialog" aria-labelledby="add-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="add-dialog-title">Add a record</h2>
+        <button class="dialog-close" type="button" data-dialog-close aria-label="Close">&#10005;</button>
+      </div>
+      <form id="add-form">
+        <div class="field">
+          <label for="add-category">Drawer</label>
+          <select id="add-category" name="category"></select>
+        </div>
+        <div class="field">
+          <label for="add-name">Record name</label>
+          <input id="add-name" name="name" type="text" placeholder="e.g. Joint checking" required maxlength="80">
+        </div>
+        <div class="field">
+          <label for="add-detail">Details</label>
+          <input id="add-detail" name="detail" type="text" placeholder="e.g. First Colorado Bank · acct •••• 4821" maxlength="120">
+        </div>
+        <p style="font-size:.6875rem;color:var(--muted);line-height:1.5">Preview only. Nothing leaves this browser.</p>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-dialog-close>Cancel</button>
+          <button class="btn btn-sm" type="submit">Save record</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="vault-toast" role="status" aria-live="polite"></div>
+</body>
+</html>

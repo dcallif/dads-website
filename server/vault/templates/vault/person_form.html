@@ -1,0 +1,71 @@
+{% extends "vault/base_vault.html" %}
+
+{% block title %}{% if person %}Edit{% else %}Add{% endif %} a designated person - YourPersonalInformation.com{% endblock %}
+{% block description %}Record who should receive access to your vault.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block breadcrumb %}
+  <a href="{% url 'vault:overview' %}">Your vault</a> /
+  <a href="{% url 'vault:people' %}">Designated people</a> /
+  <strong>{% if person %}Edit{% else %}Add{% endif %}</strong>
+{% endblock %}
+
+{% block vault_content %}
+  <div class="vault-heading">
+    <div>
+      <h1>{% if person %}Edit designated person{% else %}Add a designated person{% endif %}</h1>
+      <p>Record who they are and which drawers they would receive.</p>
+    </div>
+  </div>
+
+  <form class="auth-form" method="post" style="max-width:44rem">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <p class="form-status is-visible">{{ form.non_field_errors.0 }}</p>
+    {% endif %}
+
+    <div class="field">
+      <label for="{{ form.full_name.id_for_label }}">Full name</label>
+      {{ form.full_name }}
+      {% if form.full_name.errors %}<p class="field-error">{{ form.full_name.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.email.id_for_label }}">Email address</label>
+      {{ form.email }}
+      {% if form.email.errors %}<p class="field-error">{{ form.email.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.relationship.id_for_label }}">Relationship</label>
+      {{ form.relationship }}
+      {% if form.relationship.errors %}<p class="field-error">{{ form.relationship.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.categories.id_for_label }}">Drawers they can access</label>
+      {{ form.categories }}
+      <p class="field-help">Select one or more. Leave empty if the plan is not decided yet.</p>
+      {% if form.categories.errors %}<p class="field-error">{{ form.categories.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.note.id_for_label }}">Notes</label>
+      {{ form.note }}
+      <p class="field-help">Encrypted at rest. Do not include passwords.</p>
+      {% if form.note.errors %}<p class="field-error">{{ form.note.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="dialog-actions" style="justify-content:flex-start">
+      <button class="btn" type="submit">{% if person %}Save changes{% else %}Add person{% endif %}</button>
+      <a class="btn btn-ghost" href="{% url 'vault:people' %}">Cancel</a>
+    </div>
+  </form>
+
+  {% if person %}
+    <form method="post" action="{% url 'vault:person_delete' person.pk %}" data-confirm="Remove {{ person.full_name }}?" style="margin-top:2.5rem">
+      {% csrf_token %}
+      <button class="link-button" type="submit">Remove this person</button>
+    </form>
+  {% endif %}
+{% endblock %}

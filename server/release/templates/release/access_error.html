@@ -1,0 +1,19 @@
+﻿{% extends "release/public_base.html" %}
+
+{% block title %}Access unavailable - YourPersonalInformation.com{% endblock %}
+{% block description %}This release link is not available.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block main %}
+<main id="main">
+  <div class="shell" style="max-width:44rem;padding-block:clamp(3rem,7vw,5rem)">
+    <div class="panel">
+      <div class="panel-body">
+        <h1 style="font-size:clamp(1.9rem,1.6rem + 1.4vw,2.6rem)">This link is not available.</h1>
+        <p style="margin-top:.75rem;line-height:1.7">It may have expired, been cancelled, or never been valid. Contact the person named as the verification contact, or submit a new release request.</p>
+        <a class="btn btn-ghost" href="{% url 'release:request' %}" style="margin-top:1.25rem">Request access again</a>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

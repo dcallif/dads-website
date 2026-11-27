@@ -1,0 +1,17 @@
+.git
+.github
+a11y
+deploy
+docs
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/node_modules
+**/media
+**/staticfiles
+**/backups
+**/db.sqlite3
+**/.env
+**/.env.production
+**/*.log

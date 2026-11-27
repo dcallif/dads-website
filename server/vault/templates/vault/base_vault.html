@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body_class %}vault-page{% endblock %}
+{% block skip_target %}#vault-content{% endblock %}
+{% block skip_label %}Skip to the vault{% endblock %}
+
+{% block header %}
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="{% url 'core:index' %}" aria-label="YourPersonalInformation.com home">
+      <svg class="brand-seal" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22.4" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="24" cy="24" r="17.6" fill="none" stroke="currentColor" stroke-width=".55" stroke-dasharray="1 3"/>
+        <circle cx="24" cy="20.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M24 25v7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M21.1 29.2h5.8" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+      </svg>
+      <span class="brand-word">YourPersonal<span>Information.com</span></span>
+    </a>
+
+    <nav class="site-nav" aria-label="Vault">
+      <a href="{% url 'core:index' %}">Back to the site</a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <span class="vault-header-user">{{ user.email }}</span>
+      <form class="nav-form" method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="nav-login" type="submit">Sign out</button>
+      </form>
+    </nav>
+  </div>
+</header>
+{% endblock %}
+
+{% block main %}
+<div class="vault-shell">
+  <aside class="vault-sidebar">
+    <div class="vault-id">
+      <span class="vault-avatar" aria-hidden="true">{{ user.initials }}</span>
+      <div>
+        <strong>{{ user.get_full_name }}</strong>
+        <span>Member since {{ user.date_joined|date:"Y" }}</span>
+      </div>
+    </div>
+
+    <nav class="vault-nav" aria-label="Vault drawers">
+      <div class="vault-nav-group">
+        <h3>Overview</h3>
+        <a href="{% url 'vault:overview' %}"{% if not current_category and current_section != "people" and current_section != "activity" and current_section != "security" and current_section != "release" and current_section != "account" %} aria-current="true"{% endif %}>
+          <span>Your vault</span><span class="count">{{ total_records }}</span>
+        </a>
+      </div>
+      {% for group in groups %}
+        <div class="vault-nav-group">
+          <h3>{{ group.name }}</h3>
+          {% for item in group.categories %}
+            <a href="{{ item.url }}"{% if current_category.key == item.key %} aria-current="true"{% endif %}>
+              <span>{{ item.name }}</span><span class="count">{{ item.count }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <div class="vault-nav-group">
+        <h3>Account</h3>
+        <a href="{% url 'vault:people' %}"{% if current_section == "people" %} aria-current="true"{% endif %}>
+          <span>Designated people</span>
+        </a>
+        <a href="{% url 'auditlog:activity' %}"{% if current_section == "activity" %} aria-current="true"{% endif %}>
+          <span>Activity</span>
+        </a>
+        <a href="{% url 'accounts:security' %}"{% if current_section == "security" %} aria-current="true"{% endif %}>
+          <span>Security</span>
+        </a>
+        <a href="{% url 'release:plan' %}"{% if current_section == "release" %} aria-current="true"{% endif %}>
+          <span>Release plan</span>
+        </a>
+        <a href="{% url 'accounts:account' %}"{% if current_section == "account" %} aria-current="true"{% endif %}>
+          <span>Account settings</span>
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="vault-main" id="vault-content">
+    <div class="vault-topbar">
+      <span class="vault-breadcrumb">{% block breadcrumb %}<strong>Overview</strong>{% endblock %}</span>
+      <select id="vault-mobile-select" class="vault-mobile-select" aria-label="Go to a drawer">
+        <option value="{% url 'vault:overview' %}">Overview</option>
+        {% for group in groups %}
+          <optgroup label="{{ group.name }}">
+            {% for item in group.categories %}
+              <option value="{{ item.url }}"{% if current_category.key == item.key %} selected{% endif %}>{{ item.name }} ({{ item.count }})</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+      <span class="preview-flag">Private vault</span>
+    </div>
+
+    <div class="vault-content">
+      {% if messages %}
+        <div class="vault-messages" role="status">
+          {% for message in messages %}
+            <p class="form-status is-visible">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block vault_content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block body_end %}
+{% block vault_dialog %}{% endblock %}
+<script src="{% static 'js/vault.js' %}" defer></script>
+<script src="{% static 'js/onboarding.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "vault/base_vault.html" %}
+
+{% block title %}Recovery codes - YourPersonalInformation.com{% endblock %}
+{% block description %}Save your one-time recovery codes.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block breadcrumb %}
+  <a href="{% url 'vault:overview' %}">Your vault</a> /
+  <a href="{% url 'accounts:security' %}">Security</a> /
+  <strong>Recovery codes</strong>
+{% endblock %}
+
+{% block vault_content %}
+  <div class="vault-heading">
+    <div>
+      <h1>Save your recovery codes</h1>
+      <p>Use one of these if you cannot reach your authenticator app.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-body">
+      <div class="demo-banner">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <p><strong>These are shown once.</strong> Store them somewhere offline, separate from your password. Each code works a single time.</p>
+      </div>
+
+      <ul class="recovery-codes">
+        {% for code in codes %}
+          <li><code>{{ code }}</code></li>
+        {% endfor %}
+      </ul>
+
+      <p class="vault-note">Generating new codes later invalidates all of these. If you lose both the authenticator and these codes, an administrator must remove the MFA device.</p>
+
+      <a class="btn" href="{% url 'accounts:security' %}">I have saved them</a>
+    </div>
+  </div>
+{% endblock %}

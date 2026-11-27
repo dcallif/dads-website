@@ -1,0 +1,279 @@
+{% extends "vault/base_vault.html" %}
+
+{% block title %}Your vault - YourPersonalInformation.com{% endblock %}
+{% block description %}Your private vault of records, drawers, and family details.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block breadcrumb %}
+  {% if current_category %}
+    <a href="{% url 'vault:overview' %}">Your vault</a> / <strong>{{ current_category.name }}</strong>
+  {% else %}
+    <strong>Overview</strong>
+  {% endif %}
+{% endblock %}
+
+{% block vault_content %}
+  {% if current_category %}
+    <div class="vault-heading">
+      <div>
+        <h1>{{ current_category.name }}</h1>
+        <p>{{ current_category.description }}</p>
+      </div>
+      <button class="btn" type="button" data-add-record><span class="btn-icon" aria-hidden="true">+</span> Add a record</button>
+    </div>
+
+    <form class="category-toolbar" method="get" role="search">
+      <label class="search-field" aria-label="Search {{ current_category.name }}">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="Search this drawer" aria-label="Search this drawer">
+      </label>
+      <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+      {% if q %}<a class="text-link" href="{% url 'vault:category' current_category.key %}">Clear</a>{% endif %}
+      <span style="font-size:.75rem;color:var(--muted)">{{ entry_count }} record{{ entry_count|pluralize }}{% if q %} matching “{{ q }}”{% endif %}</span>
+    </form>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="item-table">
+          <thead>
+            <tr>
+              <th scope="col">Record</th>
+              <th scope="col">Details</th>
+              <th scope="col">Updated</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr>
+                <td class="item-name">{{ entry.name }}{% if entry.attachment_count %}<span>{{ entry.attachment_count }} attachment{{ entry.attachment_count|pluralize }}</span>{% endif %}</td>
+                <td>{{ entry.detail|default:"—" }}</td>
+                <td>{{ entry.updated_at|date:"M d, Y" }}</td>
+                <td class="item-actions">
+                  <a href="{% url 'vault:edit' entry.pk %}" aria-label="Edit {{ entry.name }}">Edit</a>
+                  <form method="post" action="{% url 'vault:delete' entry.pk %}" data-confirm="Delete “{{ entry.name }}”? This cannot be undone.">
+                    {% csrf_token %}
+                    <button class="link-button" type="submit" aria-label="Delete {{ entry.name }}">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4">
+                  <div class="empty-state">
+                    {% if q %}
+                      No records match that search.
+                    {% else %}
+                      No records in this drawer yet.
+                      <button class="btn btn-ghost btn-sm" type="button" data-add-record>Add the first one</button>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="vault-note">Record details and attached files are encrypted at rest. The release workflow is not built yet, so avoid storing full passwords and complete account numbers for now.</p>
+  {% else %}
+    <div class="vault-heading">
+      <div>
+        <h1>Your vault</h1>
+        <p>A quiet place for everything that matters.</p>
+      </div>
+      <button class="btn" type="button" data-add-record><span class="btn-icon" aria-hidden="true">+</span> Add a record</button>
+    </div>
+
+    <p class="setup-reveal"><a class="text-link" href="#" id="show-setup-guide" hidden>Show setup guide</a></p>
+
+    <section class="setup-guide" id="setup-guide" aria-labelledby="setup-title">
+      <div class="setup-head">
+        <div>
+          <p class="setup-eyebrow">Start here</p>
+          <h2 id="setup-title" tabindex="-1">{% if setup_complete %}Your vault is set up.{% else %}Set up your vault{% endif %}</h2>
+          <p>Four small steps so the right information is ready when your family needs it.</p>
+        </div>
+        <div class="setup-progress">
+          <span>{{ setup_done }} of {{ setup_total }} complete</span>
+          <div class="setup-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="{{ setup_total }}" aria-valuenow="{{ setup_done }}" aria-label="Setup progress">
+            <span style="width: {{ setup_percent }}%"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-steps">
+        {% for step in setup_steps %}
+          {% if step.action == "add" %}
+            <button class="setup-step{% if step.done %} is-done{% endif %}" type="button" data-add-record>
+          {% else %}
+            <a class="setup-step{% if step.done %} is-done{% endif %}" href="{{ step.url }}">
+          {% endif %}
+            <span class="setup-number" aria-hidden="true">{% if step.done %}✓{% else %}{{ step.number }}{% endif %}</span>
+            <span class="setup-copy">
+              <strong>{{ step.title }}</strong>
+              <span>{{ step.description }}</span>
+            </span>
+            <span class="setup-cta">
+              {% if step.done %}
+                {% if step.key == "record" %}Add another{% else %}Review{% endif %}
+              {% else %}
+                {{ step.cta }}
+              {% endif %}
+              <span aria-hidden="true">→</span>
+            </span>
+          {% if step.action == "add" %}</button>{% else %}</a>{% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="setup-foot">
+        <button class="link-button" type="button" data-setup-dismiss>Hide setup guide</button>
+      </div>
+    </section>
+
+    <div class="stat-row">
+      <div class="stat-cell"><span>Records</span><strong>{{ total_records }}</strong></div>
+      <div class="stat-cell"><span>Drawers in use</span><strong>{{ used_drawers }}</strong></div>
+      <div class="stat-cell"><span>Encryption</span><strong style="font-size:1.35rem">On</strong><small>Fernet, field level</small></div>
+      <div class="stat-cell"><span>Release plan</span><strong style="font-size:1.35rem">{% if has_designated_people %}Planned{% else %}Not set{% endif %}</strong><small>Release not active</small></div>
+    </div>
+
+    <div class="vault-grid">
+      <div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Your drawers</h2>
+            <span style="font-size:.6875rem;color:var(--muted)">6 featured of 24</span>
+          </div>
+          <div class="drawer-cards">
+            {% for item in featured %}
+              <a class="drawer-card" href="{{ item.url }}">
+                <div class="drawer-card-top">
+                  <h3>{{ item.name }}</h3>
+                  <span class="count">{{ item.count }}</span>
+                </div>
+                <p>{{ item.description }}</p>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:1.25rem">
+          <div class="panel-head">
+            <h2>Recently added</h2>
+            {% if recent %}<span style="font-size:.6875rem;color:var(--muted)">Last {{ recent|length }}</span>{% endif %}
+          </div>
+          {% if recent %}
+            <div class="panel-body" style="padding-top:.35rem;padding-bottom:.35rem">
+              <div class="recent-list">
+                {% for entry in recent %}
+                  <a class="recent-item" href="{% url 'vault:category' entry.category %}">
+                    <span>
+                      <strong>{{ entry.name }}</strong>
+                      <small>{{ entry.get_category_display }} · {{ entry.updated_at|date:"M d" }}</small>
+                    </span>
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          {% else %}
+            <div class="empty-state">
+              No records yet. Add your first one, or load the sample set to see how a full vault feels.
+            </div>
+            <div style="text-align:center;padding-bottom:1.5rem">
+              <form method="post" action="{% url 'vault:seed' %}">
+                {% csrf_token %}
+                <button class="btn btn-ghost btn-sm" type="submit">Load sample records</button>
+              </form>
+            </div>
+          {% endif %}
+        </section>
+      </div>
+
+      <aside>
+        <section class="panel release-card">
+          <div class="panel-head">
+            <h2>If something happens</h2>
+          </div>
+          <div class="panel-body">
+            {% if designated_people %}
+              <div class="release-people">
+                {% for person in designated_people %}
+                  <div class="release-person">
+                    <span class="mono">{{ person.initials }}</span>
+                    <div>
+                      <strong>{{ person.full_name }}</strong>
+                      <span>{{ person.relationship|default:"Designated person" }}{% if person.access_labels %} · {{ person.access_labels|length }} drawers{% endif %}</span>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+              <p class="release-foot">Plan only. Release is not active yet.</p>
+              <a class="text-link" href="{% url 'vault:people' %}">Manage designated people</a>
+            {% else %}
+              <p class="release-empty">No designated people yet. Add who should receive access, and which drawers they would see.</p>
+              <a class="btn btn-ghost btn-sm" href="{% url 'vault:person_add' %}"><span class="btn-icon" aria-hidden="true">+</span> Add a designated person</a>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:1.25rem">
+          <div class="panel-head"><h2>Security</h2></div>
+          <div class="panel-body" style="font-size:.75rem;color:var(--muted);line-height:1.6">
+            <p style="margin-bottom:.65rem"><strong style="color:var(--ink)">Encrypted at rest.</strong> Record details are encrypted before storage.</p>
+            <p style="margin-bottom:.65rem"><strong style="color:var(--ink)">Audited.</strong> Sign-ins and record changes are logged.</p>
+            <p style="margin-bottom:.65rem"><strong style="color:var(--ink)">Private by default.</strong> Only your account can open these records and files.</p>
+            <p>Attachments are encrypted. MFA is not built yet.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <p class="vault-note">Encryption keys are managed by the server. Avoid storing full passwords or complete account numbers until password storage and attachments ship.</p>
+  {% endif %}
+{% endblock %}
+
+{% block vault_dialog %}
+<dialog id="add-dialog" aria-labelledby="add-dialog-title"{% if open_dialog %} data-open{% endif %}>
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <h2 id="add-dialog-title">Add a record</h2>
+      <button class="dialog-close" type="button" data-dialog-close aria-label="Close">&#10005;</button>
+    </div>
+    <form method="post" action="{% url 'vault:add' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if add_form.non_field_errors %}
+        <p class="form-status is-visible">{{ add_form.non_field_errors.0 }}</p>
+      {% endif %}
+      <div class="field">
+        <label for="{{ add_form.category.id_for_label }}">Drawer</label>
+        {{ add_form.category }}
+        {% if add_form.category.errors %}<p class="field-error">{{ add_form.category.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="{{ add_form.name.id_for_label }}">Record name</label>
+        {{ add_form.name }}
+        {% if add_form.name.errors %}<p class="field-error">{{ add_form.name.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="{{ add_form.detail.id_for_label }}">Details</label>
+        {{ add_form.detail }}
+        {% if add_form.detail.errors %}<p class="field-error">{{ add_form.detail.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="{{ add_form.attachments.id_for_label }}">Attachments</label>
+        {{ add_form.attachments }}
+        <p class="field-help">Optional. PDF, PNG, JPEG, WebP, or text up to 10 MB each. Select more than one if needed.</p>
+        {% if add_form.attachments.errors %}<p class="field-error">{{ add_form.attachments.errors.0 }}</p>{% endif %}
+      </div>
+      <p style="font-size:.8125rem;color:var(--muted);line-height:1.5">Record details and files are encrypted at rest. Avoid full passwords until password storage ships.</p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost btn-sm" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn-sm" type="submit">Save record</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endblock %}

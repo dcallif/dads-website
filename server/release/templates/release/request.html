@@ -1,0 +1,56 @@
+﻿{% extends "release/public_base.html" %}
+
+{% block title %}Request release access - YourPersonalInformation.com{% endblock %}
+{% block description %}Ask for access to a vault after its owner has died.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block main %}
+<main id="main">
+  <div class="shell" style="max-width:44rem;padding-block:clamp(2rem,5vw,4rem)">
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:index' %}">Home</a> <span aria-hidden="true">/</span> <span>Request release access</span></nav>
+
+    <div class="panel" style="margin-top:1.5rem">
+      <div class="panel-body">
+        <h1 style="font-size:clamp(1.9rem,1.6rem + 1.4vw,2.6rem)">Request release access</h1>
+        <p style="margin-top:.5rem;color:var(--muted);line-height:1.6">This starts a manual review. It does not open the vault. Use the email address the owner listed for you.</p>
+
+        <form class="auth-form" method="post" action="{% url 'release:request' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <p class="form-status is-visible">{{ form.non_field_errors.0 }}</p>
+          {% endif %}
+
+          <div class="field">
+            <label for="{{ form.owner_email.id_for_label }}">Vault owner's email</label>
+            {{ form.owner_email }}
+            {% if form.owner_email.errors %}<p class="field-error">{{ form.owner_email.errors.0 }}</p>{% endif %}
+          </div>
+
+          <div class="field">
+            <label for="{{ form.requester_email.id_for_label }}">Your email</label>
+            {{ form.requester_email }}
+            {% if form.requester_email.errors %}<p class="field-error">{{ form.requester_email.errors.0 }}</p>{% endif %}
+          </div>
+
+          <div class="field">
+            <label for="{{ form.message.id_for_label }}">Anything the reviewer should know</label>
+            {{ form.message }}
+            {% if form.message.errors %}<p class="field-error">{{ form.message.errors.0 }}</p>{% endif %}
+          </div>
+
+          <div class="field">
+            <label for="{{ form.evidence.id_for_label }}">Death certificate or supporting document</label>
+            {{ form.evidence }}
+            <p class="field-help">Optional. PDF, PNG, or JPEG up to 10 MB. Encrypted at rest and visible only to the reviewer.</p>
+            {% if form.evidence.errors %}<p class="field-error">{{ form.evidence.errors.0 }}</p>{% endif %}
+          </div>
+
+          <button class="btn" type="submit">Submit request for review</button>
+        </form>
+
+        <p class="demo-note" style="margin-top:1.25rem"><strong>What happens next.</strong> A reviewer checks the request and the owner's instructions. Only then can a temporary access link be issued, limited to the drawers chosen for you.</p>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

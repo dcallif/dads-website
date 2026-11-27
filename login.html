@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in â€” YourPersonalInformation.com</title>
+  <meta name="description" content="Sign in to your private vault.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html" aria-label="YourPersonalInformation.com home">
+        <svg class="brand-seal" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22.4" fill="none" stroke="currentColor" stroke-width="1"/>
+          <circle cx="24" cy="24" r="17.6" fill="none" stroke="currentColor" stroke-width=".55" stroke-dasharray="1 3"/>
+          <circle cx="24" cy="20.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M24 25v7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M21.1 29.2h5.8" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+        </svg>
+        <span class="brand-word">YourPersonal<span>Information.com</span></span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="menu-toggle-lines" aria-hidden="true"><span></span><span></span></span>
+        Menu
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="index.html#drawers">What you can store</a>
+        <a href="index.html#release">How release works</a>
+        <a href="about.html">Our story</a>
+        <a href="contact.html">Contact</a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <a class="nav-login" href="login.html" aria-current="page">Sign in</a>
+        <a class="btn btn-sm" href="register.html">Open your vault</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="auth-grid">
+      <aside class="auth-aside">
+        <div class="auth-aside-top">
+          <svg class="brand-seal" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="22.4" fill="none" stroke="currentColor" stroke-width="1"/>
+            <circle cx="24" cy="24" r="17.6" fill="none" stroke="currentColor" stroke-width=".55" stroke-dasharray="1 3"/>
+            <circle cx="24" cy="20.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M24 25v7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M21.1 29.2h5.8" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+          </svg>
+          Members' entrance
+        </div>
+
+        <div class="auth-quote">
+          <blockquote>â€œThis is YOUR information.â€</blockquote>
+          <p>Private since 1998 Â· Colorado</p>
+        </div>
+      </aside>
+
+      <section class="auth-main">
+        <div class="auth-card">
+          <h1>Welcome back.</h1>
+          <p>Sign in to your vault. Everything is where you left it.</p>
+
+          <form class="auth-form" data-demo-auth>
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" required autofocus placeholder="you@example.com">
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="password-wrap">
+                <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+                <button class="password-toggle" type="button" data-toggle-password="password" aria-pressed="false">Show</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label class="check"><input type="checkbox" name="remember"> Remember me on this device</label>
+              <a href="mailto:accountissue@yourpersonalinformation.com?Subject=Password%20help" style="font-size:.8125rem;color:var(--brass-ink)">Forgot password?</a>
+            </div>
+
+            <button class="btn btn-block" type="submit">Sign in to my vault</button>
+            <p class="form-status" data-auth-status role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="auth-links">
+            <span style="color:var(--muted)">New here?</span>
+            <a href="register.html">Open your vault</a>
+          </div>
+
+          <p class="demo-note"><strong>Design preview.</strong> This sign-in is not connected to the live service, and nothing is sent. <a href="vault.html" style="color:var(--brass-ink);font-weight:500">Skip to the sample vault</a> to look around.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-bottom" style="border-top:1px solid var(--dark-line);padding-top:1.5rem">
+        <p>Â© 1998â€“<span data-year>2026</span> Your Personal Information LLC. All rights reserved. <span>Concept redesign â€” not the live site.</span></p>
+        <p class="footer-dataspelunker">Data Spelunker â€” Caving your Data Information</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

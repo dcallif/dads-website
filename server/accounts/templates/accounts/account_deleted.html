@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Account deleted - YourPersonalInformation.com{% endblock %}
+{% block description %}Your vault account has been deleted.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block main %}
+<main id="main">
+  <div class="shell" style="max-width:44rem;padding-block:clamp(3rem,7vw,5rem)">
+    <div class="panel">
+      <div class="panel-body">
+        <h1 style="font-size:clamp(1.9rem,1.6rem + 1.4vw,2.6rem)">Your account is deleted.</h1>
+        <p style="margin-top:.75rem;line-height:1.7">Your vault records, attachments, designated people, release plan, and MFA devices have been removed. You have been signed out.</p>
+        <p style="margin-top:.75rem;line-height:1.7">Backups already taken may retain a copy until they expire. If you need help, contact the verification contact or support.</p>
+        <a class="btn btn-ghost" href="{% url 'core:index' %}" style="margin-top:1.25rem">Back to the site</a>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

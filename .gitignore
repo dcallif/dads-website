@@ -1,0 +1,22 @@
+# Python
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Django
+server/db.sqlite3
+server/staticfiles/
+server/media/
+server/backups/
+a11y/node_modules/
+a11y/test-results/
+server/.env
+server/.env.production
+deploy/caddy.env
+
+# Local
+.env
+.DS_Store
+Thumbs.db

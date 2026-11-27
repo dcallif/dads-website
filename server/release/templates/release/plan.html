@@ -1,0 +1,137 @@
+{% extends "vault/base_vault.html" %}
+
+{% block title %}Release plan - YourPersonalInformation.com{% endblock %}
+{% block description %}Decide who receives access, and under what conditions.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block breadcrumb %}<a href="{% url 'vault:overview' %}">Your vault</a> / <strong>Release plan</strong>{% endblock %}
+
+{% block vault_content %}
+  <div class="vault-heading">
+    <div>
+      <h1>Release plan</h1>
+      <p>Who should receive access, and what the reviewer should know.</p>
+    </div>
+    <span class="tag">{% if plan.armed %}Armed{% else %}Not armed{% endif %}</span>
+  </div>
+
+  <div class="demo-banner">
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <p><strong>Nothing releases automatically.</strong> A request is reviewed by a person, and a time-limited link is issued only after verification. Disarming cancels pending access.</p>
+  </div>
+
+  <div class="vault-grid">
+    <div>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Instructions</h2>
+        </div>
+        <div class="panel-body">
+          <form class="auth-form" method="post" action="{% url 'release:plan' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <p class="form-status is-visible">{{ form.non_field_errors.0 }}</p>
+            {% endif %}
+
+            <div class="field">
+              <label for="{{ form.instructions.id_for_label }}">Release instructions</label>
+              {{ form.instructions }}
+              {% if form.instructions.errors %}<p class="field-error">{{ form.instructions.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="field">
+              <label for="{{ form.verification_contact.id_for_label }}">Who should verify the request?</label>
+              {{ form.verification_contact }}
+              <p class="field-help">A lawyer, funeral home, or another person the reviewer can contact.</p>
+              {% if form.verification_contact.errors %}<p class="field-error">{{ form.verification_contact.errors.0 }}</p>{% endif %}
+            </div>
+
+            <button class="btn btn-ghost btn-sm" type="submit">Save instructions</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:1.25rem">
+        <div class="panel-head">
+          <h2>Designated people</h2>
+          <a class="text-link" href="{% url 'vault:people' %}">Manage</a>
+        </div>
+        <div class="panel-body">
+          {% if people %}
+            <div class="release-people release-people-light">
+              {% for person in people %}
+                <div class="release-person">
+                  <span class="mono">{{ person.initials }}</span>
+                  <div>
+                    <strong>{{ person.full_name }}</strong>
+                    <span>{{ person.relationship|default:"Designated person" }}{% if person.access_labels %} · {{ person.access_labels|join:", " }}{% endif %}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="attachment-meta">No designated people yet. <a href="{% url 'vault:person_add' %}">Add one</a> before arming the plan.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:1.25rem">
+        <div class="panel-head">
+          <h2>Requests</h2>
+          <span style="font-size:.6875rem;color:var(--muted)">{{ requests|length }} open</span>
+        </div>
+        <div class="table-wrap">
+          <table class="item-table">
+            <thead><tr><th>Person</th><th>Status</th><th>Requested</th></tr></thead>
+            <tbody>
+              {% for release_request in requests %}
+                <tr>
+                  <td class="item-name">{{ release_request.designated_person.full_name|default:release_request.requester_email }}</td>
+                  <td>{{ release_request.get_status_display }}</td>
+                  <td>{{ release_request.created_at|date:"M d, Y" }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3"><div class="empty-state">No open requests.</div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="panel">
+        <div class="panel-head"><h2>Status</h2></div>
+        <div class="panel-body">
+          {% if plan.armed %}
+            <p style="font-size:.8125rem;line-height:1.6">Armed{% if plan.armed_at %} since {{ plan.armed_at|date:"M d, Y" }}{% endif %}. Requests now go to manual review.</p>
+            <form method="post" action="{% url 'release:disarm' %}" data-confirm="Disarm the release plan and cancel pending access?">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm" type="submit">Disarm and cancel pending access</button>
+            </form>
+          {% else %}
+            <p style="font-size:.8125rem;line-height:1.6">Not armed. Nobody can request release access yet.</p>
+            {% if can_arm %}
+              <form method="post" action="{% url 'release:arm' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm" type="submit">Arm the release plan</button>
+              </form>
+            {% else %}
+              <p class="field-help">Add a designated person with at least one drawer selected first.</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:1.25rem">
+        <div class="panel-head"><h2>How release works</h2></div>
+        <div class="panel-body" style="font-size:.75rem;color:var(--muted);line-height:1.7">
+          <p style="margin-bottom:.55rem">1. A designated person asks for access.</p>
+          <p style="margin-bottom:.55rem">2. A reviewer verifies the request and the owner's instructions.</p>
+          <p style="margin-bottom:.55rem">3. Approved access shows only the drawers chosen for that person.</p>
+          <p>The link expires after {% if plan %}a set number of days{% endif %} and is audited.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+{% endblock %}

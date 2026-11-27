@@ -1,0 +1,104 @@
+{% extends "vault/base_vault.html" %}
+
+{% block title %}Security - YourPersonalInformation.com{% endblock %}
+{% block description %}Manage email verification and two-factor authentication for your vault.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block breadcrumb %}<a href="{% url 'vault:overview' %}">Your vault</a> / <strong>Security</strong>{% endblock %}
+
+{% block vault_content %}
+  <div class="vault-heading">
+    <div>
+      <h1>Security</h1>
+      <p>The keys to your vault, and how to protect them.</p>
+    </div>
+  </div>
+
+  <div class="vault-grid">
+    <div>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Two-factor authentication</h2>
+          <span class="tag">{% if mfa_enabled %}On{% else %}Off{% endif %}</span>
+        </div>
+        <div class="panel-body">
+          {% if mfa_enabled %}
+            <p style="font-size:.875rem;line-height:1.6">Your account asks for a code from your authenticator app after your password. The code is required before the vault opens.</p>
+
+            <form class="auth-form" method="post" action="{% url 'accounts:mfa_disable' %}" style="margin-top:1.25rem;max-width:26rem">
+              {% csrf_token %}
+              <div class="field">
+                <label for="{{ password_form.password.id_for_label }}">Confirm your password to turn it off</label>
+                {{ password_form.password }}
+              </div>
+              <button class="btn btn-ghost" type="submit">Turn off two-factor authentication</button>
+            </form>
+
+            <div class="recovery-box">
+              <p style="font-size:.8125rem;color:var(--muted);line-height:1.6">
+                {{ recovery_codes_remaining }} unused recovery code{{ recovery_codes_remaining|pluralize }}.
+                Each code works once and can replace the authenticator code at sign-in.
+              </p>
+              <form class="auth-form" method="post" action="{% url 'accounts:mfa_recovery_regenerate' %}" style="max-width:26rem">
+                {% csrf_token %}
+                <div class="field">
+                  <label for="recovery-password">Confirm your password to generate new codes</label>
+                  <input id="recovery-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+                </div>
+                <button class="btn btn-ghost" type="submit">Generate new recovery codes</button>
+              </form>
+              <p class="field-help">Generating new codes invalidates every old code.</p>
+            </div>
+          {% else %}
+            <p style="font-size:.875rem;line-height:1.6">Add a second step after your password. You will scan a QR code with an authenticator app, then enter a six-digit code.</p>
+            <a class="btn" href="{% url 'accounts:mfa_setup' %}" style="margin-top:1rem">Set up two-factor authentication</a>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:1.25rem">
+        <div class="panel-head"><h2>Password</h2></div>
+        <div class="panel-body">
+          <p style="font-size:.875rem;line-height:1.6">Changing your password signs out other browser sessions. Your current session stays active.</p>
+          <div class="person-actions">
+            <a class="btn btn-ghost btn-sm" href="{% url 'accounts:password_change' %}">Change password</a>
+            <form method="post" action="{% url 'accounts:revoke_sessions' %}" data-confirm="Sign out every other browser session?">
+              {% csrf_token %}
+              <button class="link-button" type="submit">Sign out other sessions</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:1.25rem">
+        <div class="panel-head">
+          <h2>Email address</h2>
+          <span class="tag">{% if user.email_verified %}Verified{% else %}Unverified{% endif %}</span>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:.875rem;line-height:1.6">{{ user.email }}</p>
+          {% if not user.email_verified %}
+            <a class="text-link" href="{% url 'accounts:verify_email' %}">Verify this address</a>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="panel">
+        <div class="panel-head"><h2>Activity</h2></div>
+        <div class="panel-body">
+          <p style="font-size:.8125rem;color:var(--muted);line-height:1.6">Sign-ins, record changes, and attachment downloads are recorded.</p>
+          <a class="text-link" href="{% url 'auditlog:activity' %}">Open the activity log</a>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:1.25rem">
+        <div class="panel-head"><h2>Recovery</h2></div>
+        <div class="panel-body">
+          <p style="font-size:.8125rem;color:var(--muted);line-height:1.6">Recovery codes are not built yet. If you lose the authenticator app, an administrator must remove the device before you can sign in again.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+{% endblock %}

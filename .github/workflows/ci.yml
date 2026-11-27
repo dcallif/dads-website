@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: ypi
+          POSTGRES_USER: ypi
+          POSTGRES_PASSWORD: ypi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ypi -d ypi"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: ci-only-secret-key-that-is-long-enough-and-not-used-in-production
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      POSTGRES_DB: ypi
+      POSTGRES_USER: ypi
+      POSTGRES_PASSWORD: ypi
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      RELEASE_REVIEW_EMAIL: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: server/requirements.txt
+
+      - name: Install PostgreSQL client tools
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Install dependencies
+        working-directory: server
+        run: pip install -r requirements.txt
+
+      - name: Generate test encryption key
+        run: |
+          echo "FIELD_ENCRYPTION_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        working-directory: server
+        run: python manage.py test --verbosity 2
+
+      - name: Production checks
+        working-directory: server
+        env:
+          DJANGO_DEBUG: "0"
+        run: python manage.py check --deploy
+
+  accessibility:
+    runs-on: ubuntu-latest
+
+    env:
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: ci-only-accessibility-key-that-is-long-enough-and-not-used-in-production
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      RELEASE_REVIEW_EMAIL: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: server/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: a11y/package-lock.json
+
+      - name: Install Python dependencies
+        working-directory: server
+        run: pip install -r requirements.txt
+
+      - name: Generate test encryption key
+        run: |
+          echo "FIELD_ENCRYPTION_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
+
+      - name: Prepare local database
+        working-directory: server
+        run: |
+          python manage.py migrate --noinput
+          python manage.py create_test_accounts
+
+      - name: Install accessibility tooling
+        run: |
+          npm ci --prefix a11y
+          npx --prefix a11y playwright install --with-deps chromium
+
+      - name: Run browser accessibility audit
+        working-directory: server
+        run: |
+          python manage.py runserver 127.0.0.1:8020 --noreload > /tmp/django-a11y.log 2>&1 &
+          server_pid=$!
+          trap 'kill $server_pid 2>/dev/null || true' EXIT
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8020/healthz > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/django-a11y.log
+            exit 1
+          fi
+
+          npm --prefix ../a11y run audit || {
+            cat /tmp/django-a11y.log
+            exit 1
+          }
+          npm --prefix ../a11y run responsive || {
+            cat /tmp/django-a11y.log
+            exit 1
+          }

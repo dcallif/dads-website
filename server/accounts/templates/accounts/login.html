@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in - YourPersonalInformation.com{% endblock %}
+{% block description %}Sign in to your private vault.{% endblock %}
+
+{% block main %}
+<main id="main">
+  <div class="auth-grid">
+    <aside class="auth-aside">
+      <div class="auth-aside-top">
+        <svg class="brand-seal" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22.4" fill="none" stroke="currentColor" stroke-width="1"/>
+          <circle cx="24" cy="24" r="17.6" fill="none" stroke="currentColor" stroke-width=".55" stroke-dasharray="1 3"/>
+          <circle cx="24" cy="20.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M24 25v7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M21.1 29.2h5.8" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+        </svg>
+        Members' entrance
+      </div>
+
+      <div class="auth-quote">
+        <blockquote>“This is YOUR information.”</blockquote>
+        <p>Private since 1998 · Colorado</p>
+      </div>
+    </aside>
+
+    <section class="auth-main">
+      <div class="auth-card">
+        <h1>Welcome back.</h1>
+        <p>Sign in to your vault. Everything is where you left it.</p>
+
+        <form class="auth-form" method="post" action="{% url 'accounts:login' %}">
+          {% csrf_token %}
+          {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+
+          {% if form.non_field_errors %}
+            <p class="form-status is-visible">{{ form.non_field_errors.0 }}</p>
+          {% endif %}
+
+          <div class="field">
+            <label for="{{ form.username.id_for_label }}">Email address</label>
+            {{ form.username }}
+            {% if form.username.errors %}<p class="field-error">{{ form.username.errors.0 }}</p>{% endif %}
+          </div>
+
+          <div class="field">
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            <div class="password-wrap">
+              {{ form.password }}
+              <button class="password-toggle" type="button" data-toggle-password="{{ form.password.id_for_label }}" aria-pressed="false">Show</button>
+            </div>
+            {% if form.password.errors %}<p class="field-error">{{ form.password.errors.0 }}</p>{% endif %}
+          </div>
+
+          <div class="field-row">
+            <label class="check" for="{{ form.remember.id_for_label }}">{{ form.remember }} <span>Remember me on this device</span></label>
+            <a href="{% url 'accounts:password_reset' %}" style="font-size:.8125rem;color:var(--brass-ink)">Forgot password?</a>
+          </div>
+
+          <button class="btn btn-block" type="submit">Sign in to my vault</button>
+        </form>
+
+        <div class="auth-links">
+          <span style="color:var(--muted)">New here?</span>
+          <a href="{% url 'accounts:register' %}">Open your vault</a>
+        </div>
+
+        <p class="demo-note"><strong>Development build.</strong> Sign-in is real. The records inside are still sample data, so do not store personal information yet.</p>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

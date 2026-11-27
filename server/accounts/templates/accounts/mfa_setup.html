@@ -1,0 +1,57 @@
+{% extends "vault/base_vault.html" %}
+
+{% block title %}Set up two-factor authentication - YourPersonalInformation.com{% endblock %}
+{% block description %}Connect an authenticator app to your vault.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block breadcrumb %}
+  <a href="{% url 'vault:overview' %}">Your vault</a> /
+  <a href="{% url 'accounts:security' %}">Security</a> /
+  <strong>Two-factor setup</strong>
+{% endblock %}
+
+{% block vault_content %}
+  <div class="vault-heading">
+    <div>
+      <h1>Set up two-factor authentication</h1>
+      <p>Scan the code, then confirm with the six-digit number from your app.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-body">
+      <div class="mfa-grid">
+        <div class="mfa-qr" role="img" aria-label="QR code for authenticator app setup">
+          {{ qr_svg|safe }}
+        </div>
+
+        <div>
+          <ol class="mfa-steps">
+            <li>Open your authenticator app and choose “Add account.”</li>
+            <li>Scan the QR code, or enter the key below.</li>
+            <li>Enter the current six-digit code to finish.</li>
+          </ol>
+
+          <p class="field-help">Can’t scan? Enter this key:</p>
+          <p class="mfa-secret"><code>{{ secret }}</code></p>
+
+          <form class="auth-form" method="post" style="margin-top:1.25rem;max-width:22rem">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <p class="form-status is-visible">{{ form.non_field_errors.0 }}</p>
+            {% endif %}
+            <div class="field">
+              <label for="{{ form.token.id_for_label }}">Authentication code</label>
+              {{ form.token }}
+              {% if form.token.errors %}<p class="field-error">{{ form.token.errors.0 }}</p>{% endif %}
+            </div>
+            <button class="btn" type="submit">Turn on two-factor authentication</button>
+            <a class="text-link" href="{% url 'accounts:security' %}">Cancel</a>
+          </form>
+        </div>
+      </div>
+
+      <p class="vault-note">If you lose this device, you will not be able to sign in without an administrator removing it. Recovery codes are not built yet.</p>
+    </div>
+  </div>
+{% endblock %}

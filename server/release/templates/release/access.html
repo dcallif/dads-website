@@ -1,0 +1,47 @@
+﻿{% extends "release/public_base.html" %}
+
+{% block title %}Release access - YourPersonalInformation.com{% endblock %}
+{% block description %}Some drawers have been released to you.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block main %}
+<main id="main">
+  <div class="shell" style="max-width:64rem;padding-block:clamp(2rem,5vw,4rem)">
+    <p class="hero-note" style="margin-bottom:.75rem">Time-limited release access</p>
+    <h1 style="font-size:clamp(2rem,1.6rem + 1.5vw,2.8rem)">Records for {{ person.full_name }}</h1>
+    <p style="margin-top:.5rem;max-width:60ch;color:var(--muted);line-height:1.7">These are the drawers chosen for you by {{ release_request.plan.user.get_full_name }}. The link expires{% if release_request.access_expires_at %} on {{ release_request.access_expires_at|date:"M d, Y H:i" }}{% endif %} and every visit is recorded.</p>
+
+    {% if entries %}
+      <div class="panel" style="margin-top:1.5rem">
+        <div class="table-wrap">
+          <table class="item-table">
+            <thead><tr><th>Drawer</th><th>Record</th><th>Details</th><th>Files</th></tr></thead>
+            <tbody>
+              {% for entry in entries %}
+                <tr>
+                  <td>{{ entry.get_category_display }}</td>
+                  <td class="item-name">{{ entry.name }}</td>
+                  <td>{{ entry.detail|default:"â€”" }}</td>
+                  <td>
+                    {% for attachment in entry.attachments.all %}
+                      <a class="text-link" href="{% url 'release:access_attachment' token=token pk=attachment.pk %}">{{ attachment.original_name }}</a>
+                    {% empty %}
+                      â€”
+                    {% endfor %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <div class="panel" style="margin-top:1.5rem">
+        <div class="empty-state">No records are available in the drawers selected for you.</div>
+      </div>
+    {% endif %}
+
+    <p class="vault-note">Do not forward this link. It is a temporary bearer link, and anyone who has it can view these records until it expires.</p>
+  </div>
+</main>
+{% endblock %}

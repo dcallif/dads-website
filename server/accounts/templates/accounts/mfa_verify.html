@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Two-factor verification - YourPersonalInformation.com{% endblock %}
+{% block description %}Enter the code from your authenticator app.{% endblock %}
+
+{% block main %}
+<main id="main">
+  <div class="auth-grid">
+    <aside class="auth-aside">
+      <div class="auth-aside-top">
+        <svg class="brand-seal" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22.4" fill="none" stroke="currentColor" stroke-width="1"/>
+          <circle cx="24" cy="24" r="17.6" fill="none" stroke="currentColor" stroke-width=".55" stroke-dasharray="1 3"/>
+          <circle cx="24" cy="20.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M24 25v7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M21.1 29.2h5.8" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+        </svg>
+        One more step
+      </div>
+
+      <div class="auth-quote">
+        <blockquote>“This is YOUR information.”</blockquote>
+        <p>Private since 1998 · Colorado</p>
+      </div>
+    </aside>
+
+    <section class="auth-main">
+      <div class="auth-card">
+        <h1>One more step.</h1>
+        <p>Enter the six-digit code from your authenticator app, or use one of your recovery codes.</p>
+
+        <form class="auth-form" method="post" action="{% url 'accounts:mfa_verify' %}">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <p class="form-status is-visible">{{ form.non_field_errors.0 }}</p>
+          {% endif %}
+
+          <div class="field">
+            <label for="{{ form.token.id_for_label }}">Authentication or recovery code</label>
+            {{ form.token }}
+            <p class="field-help">Recovery codes look like ABCD-EFGH.</p>
+            {% if form.token.errors %}<p class="field-error">{{ form.token.errors.0 }}</p>{% endif %}
+          </div>
+
+          <button class="btn btn-block" type="submit">Verify and open my vault</button>
+        </form>
+
+        <div class="auth-links" style="justify-content:space-between">
+          <span style="color:var(--muted)">Lost your device?</span>
+          <form method="post" action="{% url 'accounts:logout' %}" style="margin:0">
+            {% csrf_token %}
+            <button class="link-button" type="submit">Sign out</button>
+          </form>
+        </div>
+
+        <p class="demo-note"><strong>No recovery codes yet.</strong> If you cannot use the app, an administrator must remove the device from your account.</p>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

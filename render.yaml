@@ -1,0 +1,69 @@
+services:
+  - type: web
+    name: yourpersonalinformation
+    runtime: docker
+    plan: 0.5c-512mb
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /readyz
+    disk:
+      name: ypi-media
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: MEDIA_ROOT
+        value: /var/data/media
+      - key: BACKUP_DIR
+        value: /var/data/backups
+      - key: ALLOW_TEST_ACCOUNT
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: FIELD_ENCRYPTION_KEY
+        generateValue: true
+      - key: BACKUP_ENCRYPTION_KEY
+        generateValue: true
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: ypi-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: ypi-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: ypi-db
+          property: password
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: ypi-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: ypi-db
+          property: port
+      # Email is required for sign-up verification, password resets, and release
+      # links. Fill these in when Render prompts, or set EMAIL_BACKEND to the
+      # console backend to read links in the logs during a demo.
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: EMAIL_USE_TLS
+        value: "1"
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: RELEASE_REVIEW_EMAIL
+        sync: false
+
+databases:
+  - name: ypi-db
+    plan: 0.1c-256mb
+    diskSizeGB: 1

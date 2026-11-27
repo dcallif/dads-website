@@ -1,0 +1,62 @@
+{% extends "vault/base_vault.html" %}
+
+{% block title %}Designated people - YourPersonalInformation.com{% endblock %}
+{% block description %}Who can receive access to your vault, and which drawers they would see.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block breadcrumb %}<a href="{% url 'vault:overview' %}">Your vault</a> / <strong>Designated people</strong>{% endblock %}
+
+{% block vault_content %}
+  <div class="vault-heading">
+    <div>
+      <h1>Designated people</h1>
+      <p>Who should receive access, and which drawers they would see.</p>
+    </div>
+    <a class="btn" href="{% url 'vault:person_add' %}"><span class="btn-icon" aria-hidden="true">+</span> Add a person</a>
+  </div>
+
+  <div class="demo-banner">
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3"/><path d="M10 9v5M10 6.2v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <p><strong>Planning only.</strong> This records your wishes. The release workflow — identity checks, death-certificate verification, and handing over access — is not active yet.</p>
+  </div>
+
+  {% if people %}
+    <div class="people-grid">
+      {% for person in people %}
+        <article class="panel person-card">
+          <div class="panel-head">
+            <h2>{{ person.full_name }}</h2>
+            <span style="font-size:.6875rem;color:var(--muted)">{{ person.access_labels|length }} drawer{{ person.access_labels|length|pluralize }}</span>
+          </div>
+          <div class="panel-body">
+            <p class="person-meta">{{ person.relationship|default:"Relationship not set" }} · {{ person.email }}</p>
+            {% if person.note %}<p class="person-note">{{ person.note }}</p>{% endif %}
+            <div class="tag-row">
+              {% for label in person.access_labels %}
+                <span class="tag">{{ label }}</span>
+              {% empty %}
+                <span class="tag">No drawers selected</span>
+              {% endfor %}
+            </div>
+            <div class="person-actions">
+              <a class="text-link" href="{% url 'vault:person_edit' person.pk %}" aria-label="Edit {{ person.full_name }}">Edit</a>
+              <form method="post" action="{% url 'vault:person_delete' person.pk %}" data-confirm="Remove {{ person.full_name }}?">
+                {% csrf_token %}
+                <button class="link-button" type="submit" aria-label="Remove {{ person.full_name }}">Remove</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel">
+      <div class="empty-state">
+        No designated people yet.
+        <a href="{% url 'vault:person_add' %}">Add the first person</a> so the plan is written down.
+      </div>
+    </div>
+  {% endif %}
+
+  <p class="vault-note">Designated people cannot sign in or see anything today. This is a record of intent for the future release workflow.</p>
+{% endblock %}
