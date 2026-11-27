@@ -8,7 +8,9 @@ The idea: **the family strongbox**. Archival paper, ink navy, brass, engraved la
 
 ## Preview the static concept
 
-No build step. The easiest way on Windows is to double-click **`preview.cmd`**. It starts a small local server and opens `http://localhost:4173` in your browser. Leave the black window open while you browse; close it or press `Ctrl+C` when you are done.
+No build step. On Windows, double-click **`preview.cmd`**. On macOS, double-click **`preview.command`**. Either one starts a small local server and opens `http://localhost:4173` in your browser. Leave the terminal window open while you browse; close it or press `Ctrl+C` when you are done.
+
+If macOS will not run a `.command` file, see the [macOS notes](#macos-notes) below.
 
 You can also open `index.html` directly, or serve the folder yourself:
 
@@ -22,7 +24,25 @@ A local server is best if you want the demo vault's browser storage to behave co
 
 ## Django build
 
-The rebuild lives in `server/` and reuses this concept's CSS, JavaScript, and page content as Django templates. On Windows, double-click **`server/preview.cmd`**: it creates the virtual environment on first run, applies migrations, and opens `http://127.0.0.1:8000`.
+The rebuild lives in `server/` and reuses this concept's CSS, JavaScript, and page content as Django templates. On Windows, double-click **`server/preview.cmd`**; on macOS, double-click **`server/preview.command`**. Either one creates the virtual environment on first run, applies migrations, and opens `http://127.0.0.1:8000`.
+
+### macOS notes
+
+- If the folder was copied from Windows, macOS may remove the executable bit. Open Terminal in the project folder once and run:
+
+  ```bash
+  chmod +x preview.command server/preview.command
+  ```
+
+- If macOS blocks a downloaded `.command` file, right-click it and choose **Open**, or clear the download quarantine:
+
+  ```bash
+  xattr -d com.apple.quarantine preview.command server/preview.command
+  ```
+
+- The Django preview's first run downloads Python packages, so it needs internet access and may take a few minutes. Leave the Terminal window open while it works.
+- A Windows `.venv` copied along with the folder is detected and rebuilt automatically on macOS.
+- If Python 3.12 or newer is missing, install it from [python.org](https://www.python.org/downloads/). The Django preview uses `python3` and `.venv/bin/python`; no Homebrew setup is required.
 
 Manually:
 
@@ -30,6 +50,17 @@ Manually:
 cd server
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+On macOS, use `python3` and the virtual environment's `bin` folder:
+
+```bash
+cd server
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
@@ -364,12 +395,12 @@ Alternatives rejected: Next.js and SvelteKit add a JavaScript build chain and a 
 
 Everything is in this folder. The static concept still needs no build step; the Django build has its own virtual environment and local SQLite database under `server/`.
 
-1. Static concept: double-click **`preview.cmd`** (or open `index.html` directly). Django build: double-click **`server/preview.cmd`**.
+1. Static concept: double-click **`preview.cmd`** on Windows or **`preview.command`** on macOS (or open `index.html` directly). Django build: double-click **`server/preview.cmd`** on Windows or **`server/preview.command`** on macOS.
 2. The direction is settled: keep the “family strongbox” look. The rebuild uses Django + PostgreSQL; Laravel is out. The scaffold in `server/` already renders every page and handles real accounts, so start there rather than from a blank project.
 3. The remaining open decisions are scope (which of the real 30 record types ship first), legal copy, and where the rebuilt app will be hosted. When those are settled, work through “Before this goes live” below.
 4. For a client review link, see “Sharing the concept” above.
 
-Neither preview server is a Windows service — each runs only while its window is open. Static demo records live in the browser's `localStorage`; Django accounts live in `server/db.sqlite3` locally.
+Neither preview server is a background system service — each runs only while its window is open. Static demo records live in the browser's `localStorage`; Django accounts live in `server/db.sqlite3` locally.
 
 ## Important demo notes
 
@@ -428,7 +459,7 @@ These are expected for a concept, but state them plainly so nobody assumes more 
 
 - `assets/css/site.css` contains the whole design system and all page styles.
 - `assets/js/site.js` contains the small public-site interactions and the demo vault.
-- `server/` is the Django rebuild. `server/preview.cmd` runs it; `server/.env.example` documents PostgreSQL, encryption key, email, and production settings.
+- `server/` is the Django rebuild. `server/preview.cmd` (Windows) or `server/preview.command` (macOS) runs it; `server/.env.example` documents PostgreSQL, encryption key, email, and production settings.
 - `server/vault/` holds the record, attachment, and designated-person models, Fernet helpers, drawer definitions, CRUD views, and templates.
 - Encrypted uploads live under `server/media/`, which is gitignored. Back it up together with `FIELD_ENCRYPTION_KEY`; lose either and the files cannot be opened.
 - `server/auditlog/` holds the audit-event model, login/logout signals, and the activity page.
@@ -438,7 +469,7 @@ These are expected for a concept, but state them plainly so nobody assumes more 
 - `server/vault/management/commands/rotate_field_key.py` re-encrypts records, designated-person notes, and attachments during key rotation.
 - `server/release/` holds the release plan, request, evidence, signed access link, access email, staff review, and release templates.
 - `docs/manual-release-review.md` is the accepted reviewer procedure for identity and evidence verification.
-- `render.yaml`, `server/Dockerfile`, `server/entrypoint.sh`, `compose.yaml`, and `deploy/Caddyfile` make up the deployment stack. Docker builds use the repository root as context so the shared `assets/` directory is included; `.dockerignore` keeps local environments and media out of the image. `.github/workflows/ci.yml` runs tests, production checks, the browser accessibility audit, and a production image build that verifies the static assets.
+- `render.yaml`, `server/Dockerfile`, `server/entrypoint.sh`, `compose.yaml`, and `deploy/Caddyfile` make up the deployment stack. Docker builds use the repository root as context so the shared `assets/` directory is included; `.dockerignore` keeps local environments and media out of the image. `.github/workflows/ci.yml` runs tests, production checks, the browser accessibility audit, a production image build that verifies the static assets, and syntax/executable-bit checks for the macOS preview scripts.
 - `backup` and `verify_backup` live in `server/core/management/commands/`; tests are in `server/core/test_backup.py`.
 - `server/core/middleware.py` adds request IDs and logging context; `server/core/monitoring.py` initializes optional Sentry reporting; `assets/js/onboarding.js` handles setup-guide dismissal; `assets/js/cookie-note.js` handles the essential-cookie notice.
 - `server/backup-loop.sh` drives the scheduled backup container; `server/maintenance-loop.sh` runs the release-expiry job. `server/core/test_accessibility.py` and `server/core/test_contrast.py` run the structural checks.

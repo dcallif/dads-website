@@ -37,6 +37,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check macOS preview scripts
+        run: |
+          sh -n preview.command
+          sh -n server/preview.command
+          test -x preview.command
+          test -x server/preview.command
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
